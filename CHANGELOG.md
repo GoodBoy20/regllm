@@ -6,6 +6,15 @@ All notable changes to this project are recorded here.
 
 ### Fixed
 
+- The `make try` test preserves Windows backslashes and spaces in temporary directory paths (#147).
+- Model enrichment continues after provider errors and reports dropped calls by
+  reason, including refusals and truncated replies. Builds save usable records
+  before applying the default or `--llm-max-failures` exit policy (#85). Replies with a null, list or object question or answer are rejected instead of stored as text (#10).
+- The grader no longer gives citation credit when the answer names a longer provision number that starts with the expected one (12 CFR 1005.20 for 12 CFR 1005.2) (#2).
+- Comparison questions use "require" only when both provisions state obligations,
+  "provide" when neither does, and "say" when only one does. Regenerating records
+  changes the IDs of comparisons whose prompts changed (#124).
+- `regllm build DIR -o DIR/out` no longer reads its own output back in when the output folder is inside a source folder, so rebuilding works (#144).
 - The TRL GRPO reward scores only the last assistant turn of a chat completion and gives an empty answer when there is none, matching `regllm eval` (#119).
 - `regllm stats` counts a record whose `metadata.jurisdiction` is a list under each jurisdiction it names, and any other non-text value as `unknown`, instead of crashing (#121).
 - Sentence splitting keeps citations containing `Pub. L.`, `Fed. Reg.`, `Ch.`, `Sch.` and `Regs.` together (#122).

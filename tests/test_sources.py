@@ -216,8 +216,23 @@ def test_json_and_jsonl_provisions_with_a_utf8_bom_load(tmp_path):
 
 def test_text_ref_file_with_a_utf8_bom_loads(tmp_path):
     base = _bom_provision_fields()
-    (tmp_path / "a.json").write_text(json.dumps(base | {"provision_id": "X 4", "text_ref": "body.txt"}))
+    (tmp_path / "a.json").write_text(
+        json.dumps(base | {"provision_id": "X 4", "text_ref": "body.txt"})
+    )
     (tmp_path / "body.txt").write_text("A firm may not delay.", encoding="utf-8-sig")
     provs = list(LocalTextAdapter(tmp_path).provisions())
     assert [p.provision_id for p in provs] == ["X 4"]
     assert provs[0].text == "A firm may not delay."
+
+
+def test_exclude_skips_excluded_folder_only(tmp_path):
+    (tmp_path / "a.md").write_text(FRONT.format(pid="X 1", body="A firm shall file."))
+    excluded = tmp_path / "out"
+    excluded.mkdir()
+    (excluded / "records.jsonl").write_text('{"id": "not-a-provision"}\n')
+    sibling = tmp_path / "out_other"
+    sibling.mkdir()
+    (sibling / "b.md").write_text(FRONT.format(pid="X 2", body="A firm must report."))
+
+    provs = list(LocalTextAdapter(tmp_path, exclude=[excluded]).provisions())
+    assert [p.provision_id for p in provs] == ["X 1", "X 2"]
