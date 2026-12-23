@@ -29,6 +29,7 @@ All notable changes to this project are recorded here.
 - Compliance-check generation flips capitalised obligation words (Shall, MUST), so those sentences get a "No" item too (#7).
 - Records whose metadata is not a JSON object are rejected by the schema instead of crashing stats and export (#5).
 - regllm build rejects `--max-items` below 1 and an empty `--templates` list instead of silently dropping records or blaming the source text (#6).
+- Records, predictions and provision files saved with a UTF-8 byte order mark (common on Windows) are read normally instead of failing (#20).
 
 ### Added
 - Tests for verdict parsing and citation scoring edge cases, including Markdown, word boundaries, partial citation recall and whitespace/case normalisation (#108).
